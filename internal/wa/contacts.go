@@ -186,7 +186,7 @@ func (s *Service) SetBlocked(ctx context.Context, user string, block bool) ([]st
 	if block {
 		action = events.BlocklistChangeActionBlock
 	}
-	bl, err := s.Client.UpdateBlocklist(ctx, j, action)
+	bl, err := s.Client.UpdateBlocklist(ctx, j, action, "")
 	if err != nil {
 		return nil, err
 	}
@@ -198,7 +198,7 @@ func (s *Service) Blocklist(ctx context.Context) ([]Person, error) {
 	if err := s.Ready(); err != nil {
 		return nil, err
 	}
-	bl, err := s.Client.GetBlocklist(ctx)
+	bl, err := s.Client.GetBlocklist(ctx, "")
 	if err != nil {
 		return nil, err
 	}
@@ -215,7 +215,11 @@ func blockedJIDs(bl *types.Blocklist) []string {
 	if bl == nil {
 		return out
 	}
-	for _, j := range bl.JIDs {
+	for _, item := range bl.Items {
+		j := item.PN
+		if j.IsEmpty() {
+			j = item.LID
+		}
 		out = append(out, j.String())
 	}
 	return out
